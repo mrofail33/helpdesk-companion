@@ -10,7 +10,11 @@ from app.retrieve import Article, window
 from app.schemas import AskRequest
 from ingest.embed import split
 
-ARTICLES = [Article("https://x/docs/disks", "Disks", "text"), Article("https://x/docs/ssh", "SSH", "text")]
+ARTICLES = [
+    Article("https://x/docs/disks", "Disks", "text"),
+    Article("https://x/docs/ssh", "SSH", "text"),
+    Article("https://x/docs/custom-domains", "Custom Domains", "text"),
+]
 
 
 @pytest.mark.parametrize(
@@ -20,6 +24,8 @@ ARTICLES = [Article("https://x/docs/disks", "Disks", "text"), Article("https://x
         ("Yes [ssh]. And [disks]. Also [ssh].", "Yes [1]. And [2]. Also [1].", ["ssh", "disks"]),
         ("Yes 【ssh†L3-L8】.", "Yes [1].", ["ssh"]),
         ("Yes [disks, ssh].", "Yes [1][2].", ["disks", "ssh"]),
+        ("Yes [custom\u2011domains].", "Yes [1].", ["custom-domains"]),  # Non-breaking hyphen.
+        ("Yes 【custom\u2011domains†L1】.", "Yes [1].", ["custom-domains"]),
         ("Use [your-name] [ssh].", "Use [your-name] [1].", ["ssh"]),  # A placeholder.
         ("Use `[disks]` [ssh].", "Use `[disks]` [1].", ["ssh"]),  # Code.
         ("Yes.", "Yes.", []),

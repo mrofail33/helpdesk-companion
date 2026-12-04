@@ -12,6 +12,9 @@ log = logging.getLogger("helpdesk")
 
 MODEL = os.environ.get("LLM_MODEL", "openai/gpt-oss-20b")
 
+# gpt-oss writes non-breaking hyphens, so [custom-domains] can arrive as a lookalike.
+HYPHENS = "[\u2010-\u2015\u2212]"
+
 SYSTEM_PROMPT = """\
 Answer the customer's question only from the articles in the user message.
 
@@ -62,7 +65,8 @@ def cite(answer: str, articles: list[Article]) -> tuple[str, list[Citation]]:
     numbers: dict[str, int] = {}
 
     def to_numbers(match: re.Match) -> str:
-        slugs = [s for s in re.split(r"\s*,\s*", match.group(1)) if s in by_slug]
+        text = re.sub(HYPHENS, "-", match.group(1))
+        slugs = [s for s in re.split(r"\s*,\s*", text.strip()) if s in by_slug]
         markers = [f"[{numbers.setdefault(s, len(numbers) + 1)}]" for s in slugs]
         return "".join(markers) or match.group(0)  # Not a citation: leave the text alone.
 
@@ -70,7 +74,7 @@ def cite(answer: str, articles: list[Article]) -> tuple[str, list[Citation]]:
     parts = re.split(r"(```.*?```|`[^`]*`)", answer, flags=re.S)
     for i in range(0, len(parts), 2):
         # gpt-oss often writes 【slug】 or 【slug†L3-L8】.
-        parts[i] = re.sub(r"[\[【]([a-z0-9][a-z0-9, -]*)(?:†[^】\]]*)?[\]】]", to_numbers, parts[i])
+        parts[i] = re.sub(r"[\[【]([^\[\]【】†]+)(?:†[^】\]]*)?[\]】]", to_numbers, parts[i])
     return "".join(parts).strip(), [
         Citation(n=n, url=by_slug[s].url, heading=by_slug[s].heading) for s, n in numbers.items()
     ]
@@ -93,6 +97,6 @@ def generate(question: str, articles: list[Article]) -> tuple[str, list[Citation
     answer, citations = cite(text, articles)
     # An answer that cites nothing can't be checked, so it is not shown.
     if "INSUFFICIENT" in text or not citations:
-        log.warning("reply refused: finish_reason=%s text=%r", choice.finish_reason, text[:300])
+        log.warning("reply refused: finish_reason=%s text=%r", choice.finish_reason, text[-300:])
         return None
     return answer, citations
