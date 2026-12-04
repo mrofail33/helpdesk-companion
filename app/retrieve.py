@@ -6,8 +6,9 @@ from app.embedding import embed
 TOP_K = 5
 SCORE_THRESHOLD = 0.30  # See "Why the threshold is 0.30" in the README.
 
-ARTICLE_CHARS = 9000
-CONTEXT_CHARS = 2 * ARTICLE_CHARS
+ARTICLE_CHARS = 12_000
+CONTEXT_CHARS = 18_000
+MIN_EXCERPT_CHARS = 3000  # Less than this of an article rarely helps.
 
 # An article's score is the average of its best-matching text and its best-matching
 # customer question (see ingest/expand.py). `body` is whichever passage matched better.
@@ -33,10 +34,6 @@ class Article(NamedTuple):
     url: str
     heading: str
     body: str
-
-    @property
-    def slug(self) -> str:
-        return self.url.rsplit("/", 1)[-1]
 
 
 def search(question: str) -> list:
@@ -67,9 +64,10 @@ def load_articles(hits: list) -> list[Article]:
 
     articles, used = [], 0
     for hit in hits:
-        body = window(bodies[hit.source_url], hit.body)
-        if used + len(body) > CONTEXT_CHARS:
+        size = min(ARTICLE_CHARS, CONTEXT_CHARS - used)
+        if size < MIN_EXCERPT_CHARS:
             break
+        body = window(bodies[hit.source_url], hit.body, size)
         used += len(body)
         articles.append(Article(hit.source_url, hit.heading, body))
     return articles

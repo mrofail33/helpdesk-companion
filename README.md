@@ -73,7 +73,7 @@ The threshold is a cheap first filter, not the only one. Questions that pass it 
 - **MiniLM runs on ONNX Runtime, not PyTorch.** The vectors are the same. With PyTorch, 30 simultaneous questions ran the container out of Render free's 512 MB.
 - **512-token embeddings.** MiniLM reads only 256 tokens by default, which would ignore the second half of an 1,800-character chunk.
 - **Answers without a citation are discarded.** They can't be checked, so the user gets a handoff.
-- **The model gets whole articles, not chunks.** Articles over 9,000 characters are cut around the matching passage, because cutting from the top can remove it. 
+- **The model gets whole articles, not chunks.** Articles over 12,000 characters are cut around the matching passage, because cutting from the top can remove it. 
 - **The judge sees the same text as the model.** It therefore can't notice a wrong citation, so the eval reports `citation_accuracy` separately.
 
 ## Run it locally
