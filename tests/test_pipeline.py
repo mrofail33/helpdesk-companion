@@ -26,6 +26,9 @@ ARTICLES = [
         ("Yes [disks, ssh].", "Yes [1][2].", ["disks", "ssh"]),
         ("Yes [custom\u2011domains].", "Yes [1].", ["custom-domains"]),  # Non-breaking hyphen.
         ("Yes 【custom\u2011domains†L1】.", "Yes [1].", ["custom-domains"]),
+        ("Yes *custom-domains*.", "Yes [1].", ["custom-domains"]),  # Wrong brackets.
+        ("Yes (custom\u2011domains).", "Yes [1].", ["custom-domains"]),
+        ("It is *ssh* [disks].", "It is *ssh* [1].", ["disks"]),  # Emphasis.
         ("Use [your-name] [ssh].", "Use [your-name] [1].", ["ssh"]),  # A placeholder.
         ("Use `[disks]` [ssh].", "Use `[disks]` [1].", ["ssh"]),  # Code.
         ("Yes.", "Yes.", []),
