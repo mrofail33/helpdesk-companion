@@ -9,7 +9,7 @@ A support chat that answers only from ingested help articles, cites every answer
 | Metric | Target | Result | Status |
 | --- | --- | --- | --- |
 | hit@3 | 85% | **90.0%** (27 of 30) | Final. No LLM involved |
-| Groundedness | 95% | **98.3%** | Provisional |
+| Groundedness | 95% | **95.5%** | Provisional |
 | Fallback accuracy | 80% | **100%** (10 of 10) | Provisional |
 
 **Provisional** means measured with `qwen3:14b`, a local stand-in that also graded its own answers. Run the eval with `gpt-oss-20b` on Groq and replace these numbers. Two numbers without targets: 93.3% of answerable questions got an answer, and all of those answers cited the expected article.
