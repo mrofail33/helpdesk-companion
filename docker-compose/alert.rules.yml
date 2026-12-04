@@ -1,0 +1,16 @@
+groups:
+  - name: observability
+    rules:
+      - alert: HighFallbackRate
+        expr: rate(fallback_total[5m]) / rate(queries_total[5m]) > 0.15
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: More than 15% of questions are going to a person.
+
+      - alert: SlowRetrieval
+        expr: histogram_quantile(0.95, rate(retrieval_latency_seconds_bucket[5m])) > 2
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: The slowest 5% of article searches take over 2 seconds.

@@ -23,6 +23,12 @@ CREATE TABLE IF NOT EXISTS questions (
   embedding vector(384) NOT NULL
 );
 
+-- HNSW finds candidate articles, then source_url fetches all their rows for exact scoring.
+CREATE INDEX IF NOT EXISTS chunks_embedding ON chunks USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS questions_embedding ON questions USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS chunks_source_url ON chunks (source_url);
+CREATE INDEX IF NOT EXISTS questions_source_url ON questions (source_url);
+
 CREATE TABLE IF NOT EXISTS queries (
   id bigserial PRIMARY KEY,
   question text NOT NULL,

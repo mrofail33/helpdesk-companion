@@ -40,10 +40,19 @@ def test_cite(raw, clean, cited):
 @pytest.mark.parametrize("reply", ["INSUFFICIENT", "An answer that cites nothing.", "", None])
 def test_generate_refuses_unsupported_replies(monkeypatch, reply):
     message = SimpleNamespace(message=SimpleNamespace(content=reply), finish_reason="stop")
-    create = lambda **_: SimpleNamespace(choices=[message])
+    create = lambda **_: SimpleNamespace(choices=[message], usage=None)
     fake = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
     monkeypatch.setattr(g, "client", lambda: fake)
     assert g.generate("question", ARTICLES) is None
+
+
+def test_mock_llm_answers_with_a_citation_and_counts_tokens(monkeypatch):
+    monkeypatch.setattr(g, "MOCK_LLM", True)
+    before = g.TOKENS._value.get()
+    g.require_provider()  # Needs no key.
+    answer, citations = g.generate("How do I add a disk?", ARTICLES)
+    assert answer and [c.url for c in citations] == ["https://x/docs/disks"]
+    assert g.TOKENS._value.get() > before
 
 
 def test_uncited_answer_gets_the_article_its_wording_comes_from():

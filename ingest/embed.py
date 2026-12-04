@@ -122,6 +122,9 @@ def main() -> None:
                 " VALUES (%s, %s, %s, %s)",
                 question_rows,
             )
+    # Deleted rows stay in the HNSW indexes, crowding out live ones, until a vacuum.
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn:
+        conn.execute("VACUUM ANALYZE chunks, questions")
     print(f"{len(articles)} articles, {len(chunks)} chunks, {len(questions)} questions")
 
 

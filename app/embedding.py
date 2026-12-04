@@ -51,3 +51,8 @@ def embed(texts: list[str]) -> np.ndarray:
             pooled = (tokens * weights).sum(axis=1) / weights.sum(axis=1)
             batches.append(pooled / np.linalg.norm(pooled, axis=1, keepdims=True))
         return np.concatenate(batches)
+
+
+@lru_cache(maxsize=1024)  # About 1.5 MB when full.
+def embed_question(question: str) -> np.ndarray:
+    return embed([question])[0]

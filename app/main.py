@@ -12,7 +12,7 @@ from psycopg.errors import ForeignKeyViolation
 from app import metrics
 from app.db import pool
 from app.embedding import embed
-from app.generate import MODEL, generate, render_articles, require_provider
+from app.generate import MOCK_LLM, MODEL, generate, render_articles, require_provider
 from app.retrieve import SCORE_THRESHOLD, load_articles, search
 from app.schemas import AskRequest, AskResponse, FeedbackRequest, SearchHit
 
@@ -34,6 +34,8 @@ WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
 async def lifespan(_: FastAPI):
     embed(["warm up"])  # Load the model now, not during the first question.
     pool.open()
+    if MOCK_LLM:
+        log.warning("MOCK_LLM=1: every answer is canned. For load tests only.")
     try:
         require_provider()
     except GroqError as error:
@@ -77,6 +79,9 @@ def ask(request: AskRequest, response: Response) -> AskResponse:
             if not isinstance(error, RateLimitError):  # Rate limits pass on their own.
                 response.status_code = 503
         metrics.ASKS.labels(outcome).inc()
+        metrics.QUERIES.inc()
+        if result is None:
+            metrics.FALLBACKS.inc()
         query_id = save_query(request.question, result is not None, top_score)
 
     if result is None:
@@ -110,6 +115,8 @@ def feedback(request: FeedbackRequest) -> None:
     except ForeignKeyViolation:
         raise HTTPException(404, "Unknown query_id")
     metrics.FEEDBACK.labels("up" if request.vote == 1 else "down").inc()
+    if request.vote == -1:
+        metrics.THUMBS_DOWN.inc()
 
 
 @app.get("/metrics")

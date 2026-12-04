@@ -2,15 +2,18 @@ import logging
 import os
 import re
 from functools import lru_cache
+from types import SimpleNamespace
 
 from groq import Groq, GroqError, RateLimitError
 
+from app.metrics import TOKENS
 from app.retrieve import Article
 from app.schemas import Citation
 
 log = logging.getLogger("helpdesk")
 
-MODEL = os.environ.get("LLM_MODEL", "openai/gpt-oss-20b")
+MOCK_LLM = os.environ.get("MOCK_LLM") == "1"  # For load tests: never call Groq.
+MODEL = "mock" if MOCK_LLM else os.environ.get("LLM_MODEL", "openai/gpt-oss-20b")
 
 MIN_OVERLAP = 0.5  # Share of an uncited answer's words that its source must contain.
 
@@ -41,7 +44,7 @@ def require_provider() -> None:
     provider that was down at startup is picked up without a restart.
     """
     global _provider_ok
-    if _provider_ok:
+    if _provider_ok or MOCK_LLM:
         return
     try:
         models = client().with_options(timeout=5, max_retries=0).models.list()
@@ -101,18 +104,38 @@ def likely_source(answer: str, articles: list[Article]) -> int | None:
     return next(n for n, overlap in enumerate(overlaps, start=1) if overlap >= best - 0.1)
 
 
-def generate(question: str, articles: list[Article]) -> tuple[str, list[Citation]] | None:
-    """Return (answer, citations), or None if the articles don't support an answer."""
-    completion = client().chat.completions.create(
+def mock_completion(messages: list[dict]) -> SimpleNamespace:
+    """A canned reply shaped like Groq's, with usage estimated at 4 characters a token."""
+    reply = SimpleNamespace(content="This is a canned answer for load tests [1].")
+    tokens = sum(len(m["content"]) for m in messages) // 4
+    return SimpleNamespace(
+        choices=[SimpleNamespace(message=reply, finish_reason="stop")],
+        usage=SimpleNamespace(total_tokens=tokens),
+    )
+
+
+def complete(messages: list[dict]):
+    if MOCK_LLM:
+        return mock_completion(messages)
+    return client().chat.completions.create(
         model=MODEL,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"{render_articles(articles)}\n\nQuestion: {question}"},
-        ],
+        messages=messages,
         temperature=0,
         reasoning_effort="low",
         max_completion_tokens=2048,  # Includes the reasoning, which is never shown.
     )
+
+
+def generate(question: str, articles: list[Article]) -> tuple[str, list[Citation]] | None:
+    """Return (answer, citations), or None if the articles don't support an answer."""
+    completion = complete(
+        [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": f"{render_articles(articles)}\n\nQuestion: {question}"},
+        ]
+    )
+    if completion.usage:
+        TOKENS.inc(completion.usage.total_tokens)
     choice = completion.choices[0]
     text = (choice.message.content or "").strip()
     answer, citations = cite(text, articles)

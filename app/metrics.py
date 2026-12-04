@@ -17,6 +17,16 @@ TOP_SCORE = Histogram(
 )
 FEEDBACK = Counter("helpdesk_feedback_total", "Feedback votes", ["vote"])
 
+QUERIES = Counter("queries_total", "Questions asked")
+FALLBACKS = Counter("fallback_total", "Questions handed to a person")
+THUMBS_DOWN = Counter("thumbs_down_total", "Negative feedback votes")
+TOKENS = Counter("tokens_total", "LLM tokens consumed (estimated when MOCK_LLM=1)")
+RETRIEVAL_LATENCY = Histogram(
+    "retrieval_latency_seconds",
+    "Time to embed the question and search the articles",
+    buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 1.5, 2, 3, 5, 10),
+)
+
 # Create every series at 0 so rate() and alerts work before the first event.
 for outcome in get_args(Outcome):
     ASKS.labels(outcome)

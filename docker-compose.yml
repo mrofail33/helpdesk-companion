@@ -17,6 +17,7 @@ services:
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./docker-compose/alert.rules.yml:/etc/prometheus/alert.rules.yml:ro
     extra_hosts: ["host.docker.internal:host-gateway"]
 
   alertmanager:

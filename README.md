@@ -18,6 +18,18 @@ A support chat that answers only from ingested help articles, cites every answer
 
 The corpus target was 220 articles. All 222 are kept: none are duplicates, index pages or changelogs.
 
+### Retrieval latency
+
+`/ask` response time with **generation mocked** (`MOCK_LLM=1`), so this is the retrieval path and not what a user waits for a real answer. 50 users for 2 minutes, about 24 questions a second, on a local machine with a local database:
+
+| | p50 | p95 | p99 |
+| --- | --- | --- | --- |
+| Before | 39 ms | 52 ms | 110 ms |
+| HNSW index | 20 ms | 27 ms | 53 ms |
+| HNSW index + embedding cache | **17 ms** | **24 ms** | **48 ms** |
+
+hit@3 did not change. The cache only helps when a question is repeated word for word, and half of the test's questions come from a list of 30, so expect less from it on real traffic. The index step includes plain indexes on `source_url`. At this corpus size Postgres uses HNSW for the 3,680 customer questions and still scans the 1,263 chunks.
+
 ### About the gold set
 
 [`eval/gold.jsonl`](eval/gold.jsonl) has 30 answerable and 10 deliberately unanswerable questions. It was written before retrieval was built. A later audit replaced 14 questions that reused their article's wording or could be answered by two articles. The replacements were written from the articles, without checking what retrieval returned.
@@ -69,7 +81,7 @@ The threshold is a cheap first filter, not the only one. Questions that pass it 
 ### Choices that aren't obvious
 
 - **Likely customer questions are indexed next to the articles.** Customers say "my release broke" where the docs say "rollbacks". [`ingest/expand.py`](ingest/expand.py) has a local model write 8 questions per section, once. This moved hit@3 from 83.3% to 90.0%, and from 63.3% to 73.3% on the held-out set. Keyword search and other small embedding models were tried and did worse or no better.
-- **No vector index.** An approximate index can't rank by the combined score, and scanning about 5,000 vectors takes milliseconds.
+- **The vector index only picks candidates.** An approximate index can't rank by the combined score, so HNSW finds the nearest chunks and questions, and their articles are then scored exactly. On all 80 eval questions the top 5 results are the same as with a full scan.
 - **MiniLM runs on ONNX Runtime, not PyTorch.** The vectors are the same. With PyTorch, 30 simultaneous questions ran the container out of Render free's 512 MB.
 - **512-token embeddings.** MiniLM reads only 256 tokens by default, which would ignore the second half of an 1,800-character chunk.
 - **Every answer shows a source, even when the model forgets.** `gpt-oss-20b` often writes a correct answer without citing it, and a strict JSON schema didn't stop that: Groq rejected three of five replies for leaving out the field. So when a citation is missing, the app matches the answer's wording to the supplied articles. On 82 answers with known sources, plain word overlap agreed with the model's own citation 91% of the time. If no article matches well, the user gets a handoff.
@@ -118,11 +130,18 @@ Groq's free tier allows 8K tokens a minute and **200K a day**. One uncached run 
 
 The eval's questions are saved to `queries` like any others, so run it against a local database.
 
-Unit tests: `python -m pytest`. Load test, which never calls Groq: `locust --headless -u 20 -r 5 -t 1m --host http://127.0.0.1:8000`.
+Unit tests: `python -m pytest`.
+
+Load test, with the LLM mocked so that it can't use up the Groq quota (it refuses to run otherwise). It saves its questions to `queries`, so use a local database:
+
+```powershell
+$env:MOCK_LLM = "1"; uvicorn app.main:app
+locust --headless -u 50 -r 10 -t 2m --host http://127.0.0.1:8000    # in a second terminal
+```
 
 ## Monitor
 
-`docker compose up -d` also starts [Grafana](http://localhost:3001/d/helpdesk), [Prometheus](http://localhost:9090) and [Alertmanager](http://localhost:9093). Alerts cover downtime, LLM errors, a high handoff rate and slow answers. Add a receiver in `monitoring/alertmanager.yml` to be notified.
+`docker compose up -d` also starts Grafana ([usage](http://localhost:3001/d/helpdesk), [latency, fallbacks, thumbs-down and tokens](http://localhost:3001/d/observability)), [Prometheus](http://localhost:9090) and [Alertmanager](http://localhost:9093). Alerts cover downtime, LLM errors, a high handoff rate, slow answers and slow retrieval. Add a receiver in `monitoring/alertmanager.yml` to be notified.
 
 ## Deploy (Render free + Neon free)
 
