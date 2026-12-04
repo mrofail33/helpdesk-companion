@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 from functools import lru_cache
@@ -6,6 +7,8 @@ from groq import Groq, GroqError, RateLimitError
 
 from app.retrieve import Article
 from app.schemas import Citation
+
+log = logging.getLogger("helpdesk")
 
 MODEL = os.environ.get("LLM_MODEL", "openai/gpt-oss-20b")
 
@@ -83,11 +86,13 @@ def generate(question: str, articles: list[Article]) -> tuple[str, list[Citation
         ],
         temperature=0,
         reasoning_effort="low",
-        max_completion_tokens=1024,
+        max_completion_tokens=2048,  # Includes the reasoning, which is never shown.
     )
-    text = completion.choices[0].message.content or ""
-    if "INSUFFICIENT" in text:
-        return None
+    choice = completion.choices[0]
+    text = choice.message.content or ""
     answer, citations = cite(text, articles)
     # An answer that cites nothing can't be checked, so it is not shown.
-    return (answer, citations) if citations else None
+    if "INSUFFICIENT" in text or not citations:
+        log.warning("reply refused: finish_reason=%s text=%r", choice.finish_reason, text[:300])
+        return None
+    return answer, citations

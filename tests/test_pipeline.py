@@ -34,7 +34,7 @@ def test_cite(raw, clean, cited):
 
 @pytest.mark.parametrize("reply", ["INSUFFICIENT", "An answer that cites nothing.", "", None])
 def test_generate_refuses_unsupported_replies(monkeypatch, reply):
-    message = SimpleNamespace(message=SimpleNamespace(content=reply))
+    message = SimpleNamespace(message=SimpleNamespace(content=reply), finish_reason="stop")
     create = lambda **_: SimpleNamespace(choices=[message])
     fake = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
     monkeypatch.setattr(g, "client", lambda: fake)
