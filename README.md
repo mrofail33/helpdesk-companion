@@ -9,10 +9,10 @@ A support chat that answers only from ingested help articles, cites every answer
 | Metric | Target | Result | Status |
 | --- | --- | --- | --- |
 | hit@3 | 85% | **90.0%** (27 of 30) | Final. No LLM involved |
-| Groundedness | 95% | **97.6%** | Provisional |
+| Groundedness | 95% | **98.3%** | Provisional |
 | Fallback accuracy | 80% | **100%** (10 of 10) | Provisional |
 
-**Provisional** means measured with `qwen3:14b`, a local stand-in that also graded its own answers. Run the eval with `gpt-oss-20b` on Groq and replace these numbers. Two numbers without targets: 96.7% of answerable questions got an answer, and 93.1% of those answers cited the expected article.
+**Provisional** means measured with `qwen3:14b`, a local stand-in that also graded its own answers. Run the eval with `gpt-oss-20b` on Groq and replace these numbers. Two numbers without targets: 93.3% of answerable questions got an answer, and all of those answers cited the expected article.
 
 **Expect lower retrieval on new questions.** On a second, blunter set of 30 ([`eval/holdout.jsonl`](eval/holdout.jsonl)), hit@3 is **73.3%**. Retrieval options were chosen on the gold set, not on this one.
 
@@ -34,7 +34,7 @@ question ─► embed (MiniLM, CPU) ─► pgvector: best 5 articles, scored on 
                                         ▼
                               Groq gpt-oss-20b
                                         │
-       says INSUFFICIENT, or cites nothing ──► handoff
+               names no source article ──► handoff
                                         ▼
                          answer with [n] citations
 ```
@@ -72,7 +72,7 @@ The threshold is a cheap first filter, not the only one. Questions that pass it 
 - **No vector index.** An approximate index can't rank by the combined score, and scanning about 5,000 vectors takes milliseconds.
 - **MiniLM runs on ONNX Runtime, not PyTorch.** The vectors are the same. With PyTorch, 30 simultaneous questions ran the container out of Render free's 512 MB.
 - **512-token embeddings.** MiniLM reads only 256 tokens by default, which would ignore the second half of an 1,800-character chunk.
-- **Answers without a citation are discarded.** They can't be checked, so the user gets a handoff.
+- **Sources are a required field in the model's reply.** When only asked to cite, `gpt-oss-20b` often wrote a correct answer with no citation, which then had to be discarded. A strict JSON schema makes it name its articles, and an empty list means a handoff.
 - **The model gets whole articles, not chunks.** Articles over 12,000 characters are cut around the matching passage, because cutting from the top can remove it. 
 - **The judge sees the same text as the model.** It therefore can't notice a wrong citation, so the eval reports `citation_accuracy` separately.
 
