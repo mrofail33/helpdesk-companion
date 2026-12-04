@@ -1,0 +1,8 @@
+# Alerts show at http://localhost:9093. To be notified, add a Slack, email or
+# webhook config to the receiver: https://prometheus.io/docs/alerting/latest/configuration/
+route:
+  receiver: default
+  group_by: [alertname]
+
+receivers:
+  - name: default

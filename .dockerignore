@@ -1,0 +1,10 @@
+.git
+.venv
+.cache
+.env
+corpus
+eval
+monitoring
+**/node_modules
+**/__pycache__
+web/dist

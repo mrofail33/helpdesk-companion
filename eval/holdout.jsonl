@@ -1,0 +1,40 @@
+{"question": "Can our traffic leave from an address that nobody else shares?", "expected_source_url": "https://render.com/docs/dedicated-ips"}
+{"question": "Someone on my team deleted a service. Is there a record of who did it?", "expected_source_url": "https://render.com/docs/audit-logs"}
+{"question": "Can I send nightly database dumps to my own Amazon bucket?", "expected_source_url": "https://render.com/docs/backup-postgresql-to-s3"}
+{"question": "My builds stopped because I ran out of minutes. Can I cap what I spend on more?", "expected_source_url": "https://render.com/docs/build-pipeline"}
+{"question": "My Mongo cluster lives in Atlas. How do I hook my app up to it?", "expected_source_url": "https://render.com/docs/connect-to-mongodb-atlas"}
+{"question": "Is there a secret URL my CI can call to kick off a release?", "expected_source_url": "https://render.com/docs/deploy-hooks"}
+{"question": "I already build containers elsewhere. Can Render just run one from my registry?", "expected_source_url": "https://render.com/docs/deploying-an-image"}
+{"question": "How do I give my Dockerfile a private token without baking it into the result?", "expected_source_url": "https://render.com/docs/docker-secrets"}
+{"question": "My repo pulls in other repos as submodules. Will that work?", "expected_source_url": "https://render.com/docs/git-provider"}
+{"question": "Are we allowed to keep patient records here?", "expected_source_url": "https://render.com/docs/hipaa-compliance"}
+{"question": "How do I make my app reachable only from our office network?", "expected_source_url": "https://render.com/docs/inbound-ip-rules"}
+{"question": "Can I turn the services I already clicked together into a config file?", "expected_source_url": "https://render.com/docs/infrastructure-as-code"}
+{"question": "My job queue loses entries when Redis fills up. How do I stop that?", "expected_source_url": "https://render.com/docs/key-value"}
+{"question": "How do I make every teammate use two-factor?", "expected_source_url": "https://render.com/docs/login-settings"}
+{"question": "Can Slack tell us when a release fails?", "expected_source_url": "https://render.com/docs/notifications"}
+{"question": "We have several workspaces. Can we put them all under one company account?", "expected_source_url": "https://render.com/docs/organizations"}
+{"question": "Requests my app makes to other sites sometimes die halfway. What should I do?", "expected_source_url": "https://render.com/docs/outbound-connection-resets"}
+{"question": "Can we hire someone to try hacking our own app?", "expected_source_url": "https://render.com/docs/penetration-testing"}
+{"question": "I got an email saying my database will be restarted. Can I pick a better time?", "expected_source_url": "https://render.com/docs/platform-maintenance"}
+{"question": "My app errors out with too many clients already. How do I fix it?", "expected_source_url": "https://render.com/docs/postgresql-connection-pooling"}
+{"question": "Can I turn on PostGIS?", "expected_source_url": "https://render.com/docs/postgresql-extensions"}
+{"question": "What happens if the machine running my main database dies?", "expected_source_url": "https://render.com/docs/postgresql-high-availability"}
+{"question": "One table takes up far more space than its rows should. How do I shrink it without locking everyone out?", "expected_source_url": "https://render.com/docs/postgresql-pg-repack"}
+{"question": "How can my app reach our AWS VPC without crossing the public internet?", "expected_source_url": "https://render.com/docs/private-link"}
+{"question": "Can I bring in a contractor without letting them see billing?", "expected_source_url": "https://render.com/docs/team-members"}
+{"question": "Realtime connections drop whenever I ship a new version. How should I handle that?", "expected_source_url": "https://render.com/docs/websocket"}
+{"question": "Can my images be served from the edge so my app isn't hit every time?", "expected_source_url": "https://render.com/docs/web-service-caching"}
+{"question": "We manage everything with Terraform. Does that work here?", "expected_source_url": "https://render.com/docs/terraform-provider"}
+{"question": "My static site has a contact form but no backend. How do I collect what people send?", "expected_source_url": "https://render.com/docs/formspree"}
+{"question": "Am I charged for data my app sends out?", "expected_source_url": "https://render.com/docs/outbound-bandwidth"}
+{"question": "Can I pay my bill with Bitcoin?", "expected_source_url": null}
+{"question": "Is there an iPhone app for managing my services?", "expected_source_url": null}
+{"question": "Can I install Render on our own servers?", "expected_source_url": null}
+{"question": "Who is the CEO of Render?", "expected_source_url": null}
+{"question": "Can Render send text messages to my customers?", "expected_source_url": null}
+{"question": "Which companies have invested in Render?", "expected_source_url": null}
+{"question": "How do I create a Google Kubernetes Engine cluster?", "expected_source_url": null}
+{"question": "How do I cancel my Netflix subscription?", "expected_source_url": null}
+{"question": "What is the capital of Australia?", "expected_source_url": null}
+{"question": "How often should I change my car's oil?", "expected_source_url": null}

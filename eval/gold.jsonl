@@ -1,0 +1,40 @@
+{"question": "My free database has expired. How long do I have before the data is gone for good?", "expected_source_url": "https://render.com/docs/free"}
+{"question": "I think one of my API keys leaked. How do I revoke it?", "expected_source_url": "https://render.com/docs/api-keys"}
+{"question": "How do I show visitors a maintenance page while I run a data migration?", "expected_source_url": "https://render.com/docs/maintenance-mode"}
+{"question": "Can I trigger my cron job by hand instead of waiting for the next scheduled run?", "expected_source_url": "https://render.com/docs/cronjobs"}
+{"question": "How do I push a commit without it triggering a deploy?", "expected_source_url": "https://render.com/docs/deploys"}
+{"question": "The latest release broke production. How do I go back to the previous version?", "expected_source_url": "https://render.com/docs/rollbacks"}
+{"question": "How do I copy a file from my laptop onto my service's persistent disk?", "expected_source_url": "https://render.com/docs/disks"}
+{"question": "Can every customer get a subdomain like acme.mysite.com without me adding each one?", "expected_source_url": "https://render.com/docs/custom-domains"}
+{"question": "What response does my app need to return to pass an HTTP health check?", "expected_source_url": "https://render.com/docs/health-checks"}
+{"question": "I already pay for Papertrail. Can it collect what my app prints?", "expected_source_url": "https://render.com/docs/log-streams"}
+{"question": "How do I rotate my Postgres password without downtime?", "expected_source_url": "https://render.com/docs/postgresql-credentials"}
+{"question": "Our analytics queries are slowing everyone else down. Can they run against a copy of the data instead?", "expected_source_url": "https://render.com/docs/postgresql-read-replicas"}
+{"question": "We're stuck on Postgres 13. Can I rehearse the jump to 17 before doing it for real?", "expected_source_url": "https://render.com/docs/postgresql-upgrading"}
+{"question": "Someone deleted rows by accident yesterday. Can I restore my Postgres database to an earlier point in time?", "expected_source_url": "https://render.com/docs/postgresql-backups"}
+{"question": "My terminal says it can't confirm the server's identity. How do I know I'm really connecting to Render?", "expected_source_url": "https://render.com/docs/ssh"}
+{"question": "My project pins Node in two different places. Which one wins?", "expected_source_url": "https://render.com/docs/node-version"}
+{"question": "How do I get the address of each individual copy of my service instead of the load-balanced one?", "expected_source_url": "https://render.com/docs/private-network"}
+{"question": "I set my app up in the US but most of my users are in Germany. Can I relocate it?", "expected_source_url": "https://render.com/docs/regions"}
+{"question": "How do I require everyone in my company to log in through Okta?", "expected_source_url": "https://render.com/docs/saml-sso"}
+{"question": "Editing my frontend folder also redeploys the backend. How do I stop that?", "expected_source_url": "https://render.com/docs/monorepo-support"}
+{"question": "How can I check that a webhook request really came from Render?", "expected_source_url": "https://render.com/docs/webhooks"}
+{"question": "How does autoscaling decide how many instances to run?", "expected_source_url": "https://render.com/docs/scaling"}
+{"question": "I renamed a page. How do I send anyone using the old link to its new address?", "expected_source_url": "https://render.com/docs/redirects-rewrites"}
+{"question": "How do I stop other websites from showing my static site inside a frame?", "expected_source_url": "https://render.com/docs/static-site-headers"}
+{"question": "A vendor needs to allowlist the IP addresses my service connects from. Where do I find them?", "expected_source_url": "https://render.com/docs/outbound-ip-addresses"}
+{"question": "How do I share the same set of environment variables between several services?", "expected_source_url": "https://render.com/docs/configure-environment-variables"}
+{"question": "How do I get preview environments to delete themselves when a pull request goes quiet?", "expected_source_url": "https://render.com/docs/preview-environments"}
+{"question": "The old discussion forum is gone. Where do I talk to other people who use Render?", "expected_source_url": "https://render.com/docs/community"}
+{"question": "What does my Procfile turn into when I leave Heroku?", "expected_source_url": "https://render.com/docs/migrate-from-heroku"}
+{"question": "How do I run a one-time script using my service's code, through the API?", "expected_source_url": "https://render.com/docs/one-off-jobs"}
+{"question": "How do I get a refund for last month's bill?", "expected_source_url": null}
+{"question": "What phone number do I call to reach Render support?", "expected_source_url": null}
+{"question": "Can I rent a GPU instance to train a model?", "expected_source_url": null}
+{"question": "Can I buy a new domain name directly from Render?", "expected_source_url": null}
+{"question": "Is there a student or nonprofit discount?", "expected_source_url": null}
+{"question": "How do I get a Windows Server machine with remote desktop access?", "expected_source_url": null}
+{"question": "How do I deploy a function to AWS Lambda?", "expected_source_url": null}
+{"question": "How do I issue a partial refund to a customer in Stripe?", "expected_source_url": null}
+{"question": "What temperature should I bake sourdough bread at?", "expected_source_url": null}
+{"question": "Who won the 2018 World Cup?", "expected_source_url": null}

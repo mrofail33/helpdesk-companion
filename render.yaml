@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: helpdesk-companion
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL # Neon connection string
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

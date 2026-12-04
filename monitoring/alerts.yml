@@ -1,0 +1,32 @@
+groups:
+  - name: helpdesk
+    rules:
+      - alert: HelpdeskDown
+        expr: up{job="helpdesk"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: The API is not responding.
+
+      - alert: LLMErrors
+        expr: sum(increase(helpdesk_asks_total{outcome="llm_error"}[10m])) > 3
+        labels: { severity: critical }
+        annotations:
+          summary: Groq calls are failing. Check the API key and the daily token limit.
+
+      - alert: HighHandoffRate
+        expr: |
+          sum(rate(helpdesk_asks_total{outcome!="answered"}[30m]))
+            / sum(rate(helpdesk_asks_total[30m])) > 0.5
+          and sum(increase(helpdesk_asks_total[30m])) > 10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: More than half of questions are going to a person. Look for a gap in the articles.
+
+      - alert: SlowAnswers
+        expr: histogram_quantile(0.95, sum by (le) (rate(helpdesk_ask_seconds_bucket[10m]))) > 10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: The slowest 5% of answers take over 10 seconds.
