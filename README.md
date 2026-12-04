@@ -2,7 +2,7 @@
 
 A support chat that answers only from ingested help articles, cites every answer, and hands off to a person when the articles don't cover the question. The corpus is Render's public docs (222 articles). This project is not affiliated with Render.
 
-**Live URL:** not deployed yet
+**Live demo:** https://helpdesk-companion.onrender.com (the first visit can take a minute while the free server wakes up)
 
 ## Results
 
