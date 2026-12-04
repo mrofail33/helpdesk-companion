@@ -34,7 +34,7 @@ question ─► embed (MiniLM, CPU) ─► pgvector: best 5 articles, scored on 
                                         ▼
                               Groq gpt-oss-20b
                                         │
-               names no source article ──► handoff
+               says INSUFFICIENT, or matches no article ──► handoff
                                         ▼
                          answer with [n] citations
 ```
@@ -72,7 +72,7 @@ The threshold is a cheap first filter, not the only one. Questions that pass it 
 - **No vector index.** An approximate index can't rank by the combined score, and scanning about 5,000 vectors takes milliseconds.
 - **MiniLM runs on ONNX Runtime, not PyTorch.** The vectors are the same. With PyTorch, 30 simultaneous questions ran the container out of Render free's 512 MB.
 - **512-token embeddings.** MiniLM reads only 256 tokens by default, which would ignore the second half of an 1,800-character chunk.
-- **Sources are a required field in the model's reply.** When only asked to cite, `gpt-oss-20b` often wrote a correct answer with no citation, which then had to be discarded. A strict JSON schema makes it name its articles, and an empty list means a handoff.
+- **Every answer shows a source, even when the model forgets.** `gpt-oss-20b` often writes a correct answer without citing it, and a strict JSON schema didn't stop that: Groq rejected three of five replies for leaving out the field. So when a citation is missing, the app matches the answer's wording to the supplied articles. On 82 answers with known sources, plain word overlap agreed with the model's own citation 91% of the time. If no article matches well, the user gets a handoff.
 - **The model gets whole articles, not chunks.** Articles over 12,000 characters are cut around the matching passage, because cutting from the top can remove it. 
 - **The judge sees the same text as the model.** It therefore can't notice a wrong citation, so the eval reports `citation_accuracy` separately.
 

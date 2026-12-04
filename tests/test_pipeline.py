@@ -18,36 +18,40 @@ ARTICLES = [
 
 
 @pytest.mark.parametrize(
-    ("raw", "sources", "clean", "cited"),
+    ("raw", "clean", "cited"),
     [
-        ("Yes [1].", [1], "Yes [1].", ["disks"]),
-        ("Yes [2]. And [1].", [1, 2], "Yes [1]. And [2].", ["ssh", "disks"]),
-        ("Yes 【2†L3-L8】.", [2], "Yes [1].", ["ssh"]),
-        ("Yes [1, 2].", [1, 2], "Yes [1][2].", ["disks", "ssh"]),
-        ("Yes [2] [9].", [2], "Yes [1] .", ["ssh"]),  # There is no article 9.
-        ("Use [your-name] [2].", [2], "Use [your-name] [1].", ["ssh"]),  # A placeholder.
-        ("Use `argv[1]` [2].", [2], "Use `argv[1]` [1].", ["ssh"]),  # Code.
-        ("Yes.", [2], "Yes. [1]", ["ssh"]),  # The model forgot its markers.
-        ("Yes [2].", [2, 1], "Yes [1]. [2]", ["ssh", "disks"]),
-        ("Run:\n```\nls\n```", [1], "Run:\n```\nls\n```\n\n[1]", ["disks"]),
+        ("Yes [1].", "Yes [1].", ["disks"]),
+        ("Yes [2]. And [1]. Also [2].", "Yes [1]. And [2]. Also [1].", ["ssh", "disks"]),
+        ("Yes 【2†L3-L8】.", "Yes [1].", ["ssh"]),
+        ("Yes [1, 2].", "Yes [1][2].", ["disks", "ssh"]),
+        ("Yes [2] [9].", "Yes [1] .", ["ssh"]),  # There is no article 9.
+        ("Use [your-name] [2].", "Use [your-name] [1].", ["ssh"]),  # A placeholder.
+        ("Use `argv[1]` [2].", "Use `argv[1]` [1].", ["ssh"]),  # Code.
+        ("Yes.", "Yes.", []),
     ],
 )
-def test_cite(raw, sources, clean, cited):
-    answer, citations = g.cite(raw, sources, ARTICLES)
+def test_cite(raw, clean, cited):
+    answer, citations = g.cite(raw, ARTICLES)
     assert answer == clean
     assert [c.url.rsplit("/", 1)[-1] for c in citations] == cited
     assert [c.n for c in citations] == list(range(1, len(cited) + 1))
 
 
-@pytest.mark.parametrize(
-    "reply", ['{"sources": [], "answer": ""}', '{"sources": [1], "answer": " "}', '{"sources": [1', None]
-)
+@pytest.mark.parametrize("reply", ["INSUFFICIENT", "An answer that cites nothing.", "", None])
 def test_generate_refuses_unsupported_replies(monkeypatch, reply):
-    choice = SimpleNamespace(message=SimpleNamespace(content=reply), finish_reason="stop")
-    create = lambda **_: SimpleNamespace(choices=[choice])
+    message = SimpleNamespace(message=SimpleNamespace(content=reply), finish_reason="stop")
+    create = lambda **_: SimpleNamespace(choices=[message])
     fake = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
     monkeypatch.setattr(g, "client", lambda: fake)
     assert g.generate("question", ARTICLES) is None
+
+
+def test_uncited_answer_gets_the_article_its_wording_comes_from():
+    disks = Article("https://x/docs/disks", "Disks", "Attach a persistent disk from the service settings page.")
+    ssh = Article("https://x/docs/ssh", "SSH", "Generate a public key and add it to your account.")
+    assert g.likely_source("Add your public key to your account.", [disks, ssh]) == 2
+    assert g.likely_source("Bake sourdough bread until golden brown.", [disks, ssh]) is None
+    assert g.likely_source("", [disks, ssh]) is None
 
 
 def test_missing_key_is_a_provider_error(monkeypatch):
