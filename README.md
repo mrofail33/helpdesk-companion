@@ -1,5 +1,7 @@
 # helpdesk-companion
 
+[![CI](https://github.com/mrofail33/helpdesk-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/mrofail33/helpdesk-companion/actions/workflows/ci.yml)
+
 A support chat that answers only from ingested help articles, cites every answer, and hands off to a person when the articles don't cover the question. The corpus is Render's public docs (222 articles). This project is not affiliated with Render.
 
 **Live demo:** https://helpdesk-companion.onrender.com (the first visit can take a minute while the free server wakes up)
@@ -143,10 +145,29 @@ locust --headless -u 50 -r 10 -t 2m --host http://127.0.0.1:8000    # in a secon
 
 `docker compose up -d` also starts Grafana ([usage](http://localhost:3001/d/helpdesk), [latency, fallbacks, thumbs-down and tokens](http://localhost:3001/d/observability)), [Prometheus](http://localhost:9090) and [Alertmanager](http://localhost:9093). Alerts cover downtime, LLM errors, a high handoff rate, slow answers and slow retrieval. Add a receiver in `monitoring/alertmanager.yml` to be notified.
 
-## Deploy (Render free + Neon free)
+## Limitations
+
+- **Two of the three headline metrics are provisional.** Groundedness and fallback accuracy were measured with `qwen3:14b`, a local stand-in that also graded its own answers, not with the production model (`gpt-oss-20b`). Only hit@3 is final.
+- **Retrieval is weaker on unseen phrasing.** hit@3 is 90% on the gold set the retrieval options were tuned on and 73% on the held-out set.
+- **One documentation set.** Every tuning choice (the 0.30 threshold, 8 generated questions per section, whole-article context) was made on Render's docs. Another corpus would need its own eval before trusting any of them.
+- **Free-tier limits.** Groq's daily token cap allows roughly 50 answers a day on the live site, and the server sleeps after 15 idle minutes.
+- **Citations can be inferred.** When the model forgets to cite, the app picks the source by word overlap, which agreed with the model's own citation 91% of the time.
+- **No login and no rate limiting.** It is a demo, not a production support system.
+
+## Next
+
+- Rerun the full eval with `gpt-oss-20b` on Groq and replace the provisional numbers.
+- Grow the held-out set, and tune only against it from now on.
+- Add rate limiting on `/ask` before sharing the live link more widely.
+
+
 
 1. Create a Neon project and copy its connection string.
 2. Load the articles from your machine: set `DATABASE_URL` to that string and run `python -m ingest.embed`.
 3. Push this folder to its own Git repository. In Render, choose **New > Blueprint**, select the repository, and enter `DATABASE_URL` and `GROQ_API_KEY`.
 
 The container peaked at about 275 MB in a local load test capped at Render free's 512 MB and a tenth of a CPU, and started in 9 seconds. The service sleeps after 15 idle minutes, so open the URL before you share it.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
