@@ -166,7 +166,7 @@ locust --headless -u 50 -r 10 -t 2m --host http://127.0.0.1:8000    # in a secon
 2. Load the articles from your machine: set `DATABASE_URL` to that string and run `python -m ingest.embed`.
 3. Push this folder to its own Git repository. In Render, choose **New > Blueprint**, select the repository, and enter `DATABASE_URL` and `GROQ_API_KEY`.
 
-The container peaked at about 275 MB in a local load test capped at Render free's 512 MB and a tenth of a CPU, and started in 9 seconds. The service sleeps after 15 idle minutes, so open the URL before you share it.
+The container peaked at about 275 MB (see [`docs/postmortem-out-of-memory.md`](docs/postmortem-out-of-memory.md) for the crash this fixed) in a local load test capped at Render free's 512 MB and a tenth of a CPU, and started in 9 seconds. The service sleeps after 15 idle minutes, so open the URL before you share it.
 
 ## License
 
