@@ -15,6 +15,9 @@ TOP_SCORE = Histogram(
     "Best cosine similarity per question",
     buckets=[i / 20 for i in range(1, 20)],
 )
+AGENT_STEPS = Histogram(
+    "helpdesk_agent_steps", "Model calls per /ask/agent request", buckets=(1, 2, 3, 4, 5, 6, 8)
+)
 FEEDBACK = Counter("helpdesk_feedback_total", "Feedback votes", ["vote"])
 
 QUERIES = Counter("queries_total", "Questions asked")

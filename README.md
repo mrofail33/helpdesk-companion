@@ -36,6 +36,19 @@ hit@3 did not change. The cache only helps when a question is repeated word for 
 
 [`eval/gold.jsonl`](eval/gold.jsonl) has 30 answerable and 10 deliberately unanswerable questions. It was written before retrieval was built. A later audit replaced 14 questions that reused their article's wording or could be answered by two articles. The replacements were written from the articles, without checking what retrieval returned.
 
+## Agent and tool calling
+
+`POST /ask/agent` is a second path to an answer ([`app/agent.py`](app/agent.py)). Instead of retrieving once and then asking the model, it gives the model two tools and lets it decide:
+
+- **`search_articles(query)`** runs the same retrieval as `/ask`, with the model's own wording. It can search again if the first results miss. Results below the 0.30 threshold come back as "no article matches", not as text the model could lean on. Article numbers stay the same across searches, so citations stay correct.
+- **`escalate_to_human(reason)`** ends the request with a handoff and the model's one-line reason.
+
+The loop is capped at `AGENT_MAX_STEPS` model calls (default 4). If the model hasn't answered by then, the question goes to a person. Unknown tools and malformed arguments are rejected back to the model, never run. The answer rules match `/ask`: an answer that cites no article it was shown is refused and handed off.
+
+Every response reports its model calls, tools called, prompt and completion tokens, and time, and `helpdesk_agent_steps` records calls per request in Prometheus. [`docs/cost.md`](docs/cost.md) is where measured cost and latency per request go. It is **not measured yet**: it needs one run of [`scripts/measure_agent.py`](scripts/measure_agent.py) against a live instance with the real model.
+
+[`tests/test_agent.py`](tests/test_agent.py) drives the loop with a scripted fake model: search then answer, stable numbering across two searches, escalation, the step cap, a low-score search, refused unsupported answers, and rejected tool calls.
+
 ## How it works
 
 ```
@@ -152,6 +165,7 @@ locust --headless -u 50 -r 10 -t 2m --host http://127.0.0.1:8000    # in a secon
 - **One documentation set.** Every tuning choice (the 0.30 threshold, 8 generated questions per section, whole-article context) was made on Render's docs. Another corpus would need its own eval before trusting any of them.
 - **Free-tier limits.** Groq's daily token cap allows roughly 50 answers a day on the live site, and the server sleeps after 15 idle minutes.
 - **Citations can be inferred.** When the model forgets to cite, the app picks the source by word overlap, which agreed with the model's own citation 91% of the time.
+- **The agent path is unmeasured.** `/ask/agent` is tested with a scripted model, not yet evaluated with the real one. Its cost and latency table in `docs/cost.md` is empty until the measurement run, and the eval still scores `/ask`.
 - **No login and no rate limiting.** It is a demo, not a production support system.
 
 ## Next
