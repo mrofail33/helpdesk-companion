@@ -9,12 +9,12 @@ from groq import GroqError, RateLimitError
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from psycopg.errors import ForeignKeyViolation
 
-from app import metrics
+from app import agent, metrics
 from app.db import pool
 from app.embedding import embed
 from app.generate import MOCK_LLM, MODEL, generate, render_articles, require_provider
 from app.retrieve import SCORE_THRESHOLD, load_articles, search
-from app.schemas import AskRequest, AskResponse, FeedbackRequest, SearchHit
+from app.schemas import AgentResponse, AskRequest, AskResponse, FeedbackRequest, SearchHit
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("helpdesk")
@@ -95,6 +95,46 @@ def ask(request: AskRequest, response: Response) -> AskResponse:
         citations=citations,
         handoff_url=None if result else HANDOFF_URL,
         context=context if request.include_context else None,
+    )
+
+
+@app.post("/ask/agent")
+def ask_agent(request: AskRequest, response: Response) -> AgentResponse:
+    """The tool-calling path (app/agent.py): the model searches and escalates on its own, within
+    a step cap. Hands off on escalation, on the cap, and on an unsupported answer."""
+    with metrics.ASK_SECONDS.time():
+        try:
+            require_provider()
+            result = agent.run(request.question)
+        except GroqError as error:
+            log.error("LLM unavailable: %s", error)
+            if not isinstance(error, RateLimitError):
+                response.status_code = 503
+            result = agent.AgentResult(outcome="llm_error")
+        answered = result.outcome == "answered"
+        metrics.ASKS.labels(result.outcome).inc()
+        metrics.QUERIES.inc()
+        metrics.AGENT_STEPS.observe(result.steps)
+        if not answered:
+            metrics.FALLBACKS.inc()
+        query_id = save_query(request.question, answered, result.top_score)
+
+    if not answered:
+        log.warning("agent handoff query_id=%s outcome=%s steps=%s", query_id, result.outcome, result.steps)
+    message = UNAVAILABLE if result.outcome == "llm_error" else NOT_COVERED
+    return AgentResponse(
+        query_id=query_id,
+        answered=answered,
+        outcome=result.outcome,
+        answer=result.answer if answered else message,
+        citations=result.citations,
+        handoff_url=None if answered else HANDOFF_URL,
+        steps=result.steps,
+        tools_called=result.tools_called,
+        prompt_tokens=result.prompt_tokens,
+        completion_tokens=result.completion_tokens,
+        seconds=round(result.seconds, 3),
+        escalation_reason=result.escalation_reason,
     )
 
 
