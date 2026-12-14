@@ -12,6 +12,7 @@ import json
 import statistics
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -26,8 +27,13 @@ def ask(api: str, question: str) -> tuple[dict, float]:
         headers={"Content-Type": "application/json"},
     )
     started = time.perf_counter()
-    with urllib.request.urlopen(request, timeout=120) as response:
-        body = json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            body = json.load(response)
+    except urllib.error.HTTPError as error:
+        # The API answers a failed model call with a 503 whose body still carries the outcome
+        # (llm_error). Count it as a result instead of abandoning the run.
+        body = json.load(error)
     return body, time.perf_counter() - started
 
 
@@ -72,6 +78,8 @@ def main() -> None:
     print(f"| Cost per request | mean ${statistics.mean(costs):.5f}, max ${max(costs):.5f} |")
     print(f"| Cost per 1,000 requests | ${statistics.mean(costs) * 1000:.2f} |")
     print(f"| Latency (client) | p50 {percentile(latency, 50):.2f}s, p95 {percentile(latency, 95):.2f}s |\n")
+    if outcomes.get("llm_error"):
+        print(f"{outcomes['llm_error']} request(s) ended in llm_error (the provider rejected the call). The API reports no tokens for them, so they add nothing to the cost figures above.\n")
     print("## Per request\n")
     print("| # | Outcome | Calls | Tools | Prompt tok | Completion tok | Cost (USD) | Latency (s) |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- |")
